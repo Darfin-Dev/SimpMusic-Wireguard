@@ -109,7 +109,6 @@ fun PodcastScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val isFavorite by viewModel.isFavorite.collectAsStateWithLifecycle()
-    val positions by viewModel.positions.collectAsStateWithLifecycle()
 
     val lazyState = rememberLazyListState()
     val firstItemVisible by remember {
@@ -393,7 +392,6 @@ fun PodcastScreen(
                         if (episode != null) {
                             PodcastEpisodeFullWidthItem(
                                 episode = episode,
-                                position = positions[episode.videoId],
                                 onClick = {
                                     viewModel.onUIEvent(
                                         PodcastUIEvent.EpisodeClick(

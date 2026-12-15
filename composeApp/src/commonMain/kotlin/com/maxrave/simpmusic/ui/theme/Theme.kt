@@ -158,7 +158,6 @@ fun AppTheme(
     liquidGlassEnabled: Boolean = true,
     titleMarquee: Boolean = true,
     systemFont: Boolean = false,
-    textSize: TextSize = TextSize.DEFAULT,
     content:
         @Composable()
         () -> Unit,
@@ -204,8 +203,8 @@ fun AppTheme(
             )
         }
     SystemBarAppearanceEffect(isDark)
-    // Provided outside the theme: typo() below reads them while building the theme's typography.
-    CompositionLocalProvider(LocalSystemFont provides systemFont, LocalTextScale provides textSize.scale) {
+    // Provided outside the theme: typo() below reads it while building the theme's typography.
+    CompositionLocalProvider(LocalSystemFont provides systemFont) {
         MaterialExpressiveTheme(
             colorScheme = colorScheme,
             content = {

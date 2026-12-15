@@ -40,7 +40,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted.Companion.WhileSubscribed
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.singleOrNull
@@ -61,7 +60,6 @@ import simpmusic.composeapp.generated.resources.shuffle_not_available
 import simpmusic.composeapp.generated.resources.synced
 import simpmusic.composeapp.generated.resources.syncing
 import simpmusic.composeapp.generated.resources.view_count
-import com.maxrave.ktorext.network.AppNetwork
 
 class PlaylistViewModel(
     private val songRepository: SongRepository,
@@ -112,15 +110,10 @@ class PlaylistViewModel(
                                         launch {
                                             val listSongs = songRepository.getSongsByListVideoId(tracks.toListVideoId()).firstOrNull() ?: emptyList()
                                             if (state == STATE_DOWNLOADED && listSongs.isNotEmpty()) {
-                                                // A song waiting for Resume or Retry is the user's to restart, not this screen's.
-                                                val waiting = songRepository.getPendingDownloads().first().mapTo(HashSet()) { it.videoId }
-                                                listSongs.filter { it.downloadState != STATE_DOWNLOADED && it.videoId !in waiting }.let { notDownloaded ->
+                                                listSongs.filter { it.downloadState != STATE_DOWNLOADED }.let { notDownloaded ->
                                                     if (notDownloaded.isNotEmpty()) {
-                                                        // Downloaded music only holds every automatic download: the missing songs wait.
-                                                        if (!AppNetwork.current.offlineOnly) {
-                                                            downloadTracks(notDownloaded.map { it.videoId })
-                                                            updatePlaylistDownloadState(id, STATE_DOWNLOADING)
-                                                        }
+                                                        downloadTracks(notDownloaded.map { it.videoId })
+                                                        updatePlaylistDownloadState(id, STATE_DOWNLOADING)
                                                     } else {
                                                         updatePlaylistDownloadState(id, STATE_DOWNLOADED)
                                                     }

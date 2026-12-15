@@ -139,3 +139,10 @@ internal fun resolveDesktopLocale(
 actual fun changeLanguageNative(code: String) {
     Locale.setDefault(resolveDesktopLocale(code))
 }
+
+actual suspend fun startWireGuardNative(config: String): Int =
+    error("WireGuard native engine is available on Android only")
+actual suspend fun stopWireGuardNative() = Unit
+actual fun markWireGuardConnectionPending() = Unit
+actual suspend fun protectWireGuardConfig(config: String): String = config
+actual suspend fun unprotectWireGuardConfig(storedValue: String): String = storedValue

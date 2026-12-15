@@ -17,8 +17,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.maxrave.simpmusic.ui.theme.LocalIsDarkTheme
-import com.maxrave.simpmusic.ui.theme.scaledSp
 
 @Composable
 fun SimpMusicChartButton(
@@ -46,14 +46,14 @@ fun SimpMusicChartButton(
             // Sparkles icon
             Text(
                 text = "✨",
-                fontSize = scaledSp(13),
+                fontSize = 13.sp,
                 modifier = Modifier.padding(end = 8.dp)
             )
 
             // Text
             Text(
                 text = "Introducing SimpMusic Chart",
-                fontSize = scaledSp(13),
+                fontSize = 13.sp,
                 color = labelColor,
                 fontWeight = FontWeight.Normal
             )

@@ -94,7 +94,6 @@ class MainActivity : AppCompatActivity() {
         startMusicService()
         // Every return to the screen asks; the pass itself runs at most once a day.
         viewModel.runSmartDownloadsIfDue()
-        viewModel.runPlaylistUpdatesIfDue()
         syncLibraryIfDue()
     }
 
@@ -276,7 +275,12 @@ class MainActivity : AppCompatActivity() {
         }
         viewModel.getLocation()
 
-        if (!BuildConfig.DEBUG) viewModel.checkOfficialBuild(packageName, signingCertSha256())
+        // This is a locally built/custom-signed release. The upstream official-build gate checks
+        // the F-Droid release certificate and would reject a build signed with a private key.
+        // Keep the gate available for builds that explicitly disable this flag.
+        if (!BuildConfig.DEBUG && !BuildConfig.ALLOW_CUSTOM_RELEASE) {
+            viewModel.checkOfficialBuild(packageName, signingCertSha256())
+        }
         setContent {
             App(viewModel)
         }
@@ -311,10 +315,6 @@ class MainActivity : AppCompatActivity() {
                 when (type) {
                     is ToastType.ExplicitContent -> {
                         runBlocking { ComposeResUtils.getResString(ComposeResUtils.StringType.EXPLICIT_CONTENT_BLOCKED) }
-                    }
-
-                    is ToastType.NotDownloaded -> {
-                        runBlocking { ComposeResUtils.getResString(ComposeResUtils.StringType.OFFLINE_ONLY_NOT_DOWNLOADED) }
                     }
 
                     is ToastType.PlayerError -> {

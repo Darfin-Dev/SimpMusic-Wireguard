@@ -1,8 +1,5 @@
 package com.maxrave.simpmusic.ui.screen.login
 
-import com.maxrave.simpmusic.ui.component.OfflineOnlyGate
-import com.maxrave.simpmusic.ui.navigation.destination.library.LibraryDynamicPlaylistDestination
-import com.maxrave.simpmusic.ui.screen.library.LibraryDynamicPlaylistType
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
@@ -221,35 +218,33 @@ fun LoginScreen(
                 }
             } else {
                 // WebView for YouTube Music login, unchanged on Android.
-                OfflineOnlyGate(onOpenDownloaded = { navController.navigate(LibraryDynamicPlaylistDestination(type = LibraryDynamicPlaylistType.Downloaded.toStringParams())) }) {
-                    PlatformWebView(
-                        state,
-                        Config.LOG_IN_URL,
-                        aboveContent = {
-                            manualLogin()
-                        },
-                        clearCookies = true,
-                    ) { url ->
-                        Logger.d("LogInScreen", "Current URL: $url")
-                        if (url == Config.YOUTUBE_MUSIC_MAIN_URL) {
-                            coroutineScope.launch {
-                                val success =
-                                    createWebViewCookieManager()
-                                        .getCookie(url)
-                                        .takeIf {
-                                            it.isNotEmpty()
-                                        }?.let {
-                                            settingsViewModel.addAccount(it)
-                                        } ?: false
+                PlatformWebView(
+                    state,
+                    Config.LOG_IN_URL,
+                    aboveContent = {
+                        manualLogin()
+                    },
+                    clearCookies = true,
+                ) { url ->
+                    Logger.d("LogInScreen", "Current URL: $url")
+                    if (url == Config.YOUTUBE_MUSIC_MAIN_URL) {
+                        coroutineScope.launch {
+                            val success =
+                                createWebViewCookieManager()
+                                    .getCookie(url)
+                                    .takeIf {
+                                        it.isNotEmpty()
+                                    }?.let {
+                                        settingsViewModel.addAccount(it)
+                                    } ?: false
 
-                                createWebViewCookieManager().removeAllCookies()
+                            createWebViewCookieManager().removeAllCookies()
 
-                                if (success) {
-                                    viewModel.makeToast(getString(Res.string.login_success))
-                                    navController.navigateUp()
-                                } else {
-                                    viewModel.makeToast(getString(Res.string.login_failed))
-                                }
+                            if (success) {
+                                viewModel.makeToast(getString(Res.string.login_success))
+                                navController.navigateUp()
+                            } else {
+                                viewModel.makeToast(getString(Res.string.login_failed))
                             }
                         }
                     }

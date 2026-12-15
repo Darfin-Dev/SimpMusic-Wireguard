@@ -1,6 +1,7 @@
 package com.maxrave.simpmusic.ui.component
 
-import com.maxrave.ktorext.getEngine
+import com.maxrave.simpmusic.network.createAppHttpClient
+
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -26,7 +27,6 @@ import com.maxrave.simpmusic.extension.artworkScrimBrush
 import com.maxrave.simpmusic.extension.rgbFactor
 import com.maxrave.simpmusic.getPlatform
 import com.maxrave.simpmusic.ui.theme.desktopPanelDark
-import io.ktor.client.HttpClient
 import io.ktor.http.Url
 
 /**
@@ -106,7 +106,7 @@ fun AmbientThemeGlow(
  */
 @Composable
 fun rememberNowPlayingGlowTint(thumbnailUrl: String?): Color? {
-    val networkLoader = rememberNetworkLoader(HttpClient(getEngine()))
+    val networkLoader = rememberNetworkLoader(createAppHttpClient())
     val dominantColorState =
         rememberDominantColorState(
             defaultColor = Color.Unspecified,

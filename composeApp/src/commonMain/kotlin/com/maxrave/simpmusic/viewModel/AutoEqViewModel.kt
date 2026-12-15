@@ -2,9 +2,8 @@ package com.maxrave.simpmusic.viewModel
 
 import androidx.lifecycle.viewModelScope
 import com.maxrave.domain.data.entities.AutoEqEntryEntity
-import com.maxrave.domain.data.player.EqualizerSettings
+import com.maxrave.domain.manager.DataStoreManager
 import com.maxrave.domain.repository.AutoEqRepository
-import com.maxrave.domain.repository.EqualizerRepository
 import com.maxrave.simpmusic.viewModel.base.BaseViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,7 +28,7 @@ enum class AutoEqStatus {
 
 class AutoEqViewModel(
     private val autoEqRepository: AutoEqRepository,
-    private val equalizerRepository: EqualizerRepository,
+    private val dataStoreManager: DataStoreManager,
 ) : BaseViewModel() {
     private val _query = MutableStateFlow("")
     val query: StateFlow<String> = _query
@@ -83,12 +82,12 @@ class AutoEqViewModel(
     /**
      * Fetch [entry]'s curve and hand it to the equalizer.
      *
-     * [target] is the output whose curve was on screen when the profile was picked: the download can take
-     * long enough for the headphones to be swapped.
+     * Preamp before bands, for the same reason a preset does it in that order: the two are separate
+     * keys, and the moment in between should be the new headroom under the old curve rather than a
+     * boosted curve still running on the old headroom.
      */
     fun apply(
         entry: AutoEqEntryEntity,
-        target: String?,
         onResult: (Boolean) -> Unit,
     ) {
         viewModelScope.launch {
@@ -99,13 +98,9 @@ class AutoEqViewModel(
                 onResult(false)
                 return@launch
             }
-            equalizerRepository.update(target) {
-                it.copy(
-                    bandsDb = curve.bandsDb,
-                    preampDb = curve.preampDb,
-                    autoEqProfile = EqualizerSettings.autoEqProfile(labelFor(entry), curve.bandsDb),
-                )
-            }
+            dataStoreManager.setEqualizerPreamp(curve.preampDb)
+            dataStoreManager.setEqualizerBands(curve.bandsDb)
+            dataStoreManager.setEqualizerAutoEqProfile(labelFor(entry), curve.bandsDb)
             // A first pick has just put this curve on disk, so the mark has to move with it.
             _cachedPaths.value = autoEqRepository.cachedCurvePaths()
             _status.value = AutoEqStatus.READY

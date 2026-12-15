@@ -1,6 +1,7 @@
 package com.maxrave.simpmusic.ui.screen.home
 
-import com.maxrave.ktorext.getEngine
+import com.maxrave.simpmusic.network.createAppHttpClient
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
@@ -200,7 +201,6 @@ import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.blur.hazeBlur
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
-import io.ktor.client.HttpClient
 import io.ktor.http.Url
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -304,7 +304,6 @@ fun HomeScreen(
     val moodMomentAndGenre by viewModel.exploreMoodItem.collectAsStateWithLifecycle()
     val chartLoading by viewModel.loadingChart.collectAsStateWithLifecycle()
     val loading by viewModel.loading.collectAsStateWithLifecycle()
-    val offlineOnly by viewModel.offlineOnly.collectAsStateWithLifecycle()
     val regionChart by viewModel.regionCodeChart.collectAsStateWithLifecycle()
     val reloadDestination by sharedViewModel.reloadDestination.collectAsStateWithLifecycle()
     val pullToRefreshState = rememberPullToRefreshState()
@@ -354,7 +353,7 @@ fun HomeScreen(
     // leaving the tint as it was.
     val headerImage by viewModel.homeBackground.collectAsStateWithLifecycle()
     var headerImageFailed by remember(headerImage) { mutableStateOf(false) }
-    val networkLoader = rememberNetworkLoader(HttpClient(getEngine()))
+    val networkLoader = rememberNetworkLoader(createAppHttpClient())
     val dominantColorState =
         rememberDominantColorState(
             defaultColor = backgroundColor,
@@ -773,12 +772,11 @@ fun HomeScreen(
                 )
             },
         ) {
-            Crossfade(targetState = loading && !offlineOnly, label = "Home Shimmer") { loading ->
+            Crossfade(targetState = loading, label = "Home Shimmer") { loading ->
                 if (!loading) {
-                    if (homeData.isEmpty() || offlineOnly) {
+                    if (homeData.isEmpty()) {
                         OfflineErrorState(
-                            offlineOnly = offlineOnly,
-                            onRetry = if (offlineOnly) viewModel::turnOffOfflineOnly else onRefresh,
+                            onRetry = onRefresh,
                             onOpenDownloaded = {
                                 navController.navigate(
                                     LibraryDynamicPlaylistDestination(

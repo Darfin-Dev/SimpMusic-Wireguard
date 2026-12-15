@@ -21,9 +21,7 @@ import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.WindowState
 import com.maxrave.logger.Logger
 import com.maxrave.simpmusic.ui.theme.LocalSystemFont
-import com.maxrave.simpmusic.ui.theme.LocalTextScale
 import com.maxrave.simpmusic.ui.theme.LocalTitleMarquee
-import com.maxrave.simpmusic.ui.theme.TextSize
 import com.maxrave.simpmusic.viewModel.SharedViewModel
 import com.maxrave.simpmusic.viewModel.UIEvent
 import org.jetbrains.compose.resources.painterResource
@@ -130,16 +128,10 @@ fun MiniPlayerWindow(
                 )
         }
 
-        // A window of its own, outside AppTheme, so it reads the "Scroll long text",
-        // "Use system font" and "Text size" settings itself.
+        // A window of its own, outside AppTheme, so it reads the "Scroll long text" and "Use system font" settings itself.
         val titleMarquee by sharedViewModel.getTitleMarquee().collectAsState(true)
         val systemFont by sharedViewModel.getSystemFont().collectAsState(false)
-        val textSize by sharedViewModel.getTextSize().collectAsState(TextSize.DEFAULT)
-        CompositionLocalProvider(
-            LocalTitleMarquee provides titleMarquee,
-            LocalSystemFont provides systemFont,
-            LocalTextScale provides textSize.scale,
-        ) {
+        CompositionLocalProvider(LocalTitleMarquee provides titleMarquee, LocalSystemFont provides systemFont) {
             MiniPlayerRoot(
                 sharedViewModel = sharedViewModel,
                 onClose = onCloseRequest,

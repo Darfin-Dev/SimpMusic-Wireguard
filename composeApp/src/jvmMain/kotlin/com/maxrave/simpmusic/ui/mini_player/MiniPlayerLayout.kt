@@ -56,6 +56,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.maxrave.domain.data.model.streams.TimeLine
 import com.maxrave.domain.manager.DataStoreManager
@@ -75,7 +76,6 @@ import com.maxrave.simpmusic.ui.icon.SkipPrevious
 import com.maxrave.simpmusic.ui.icon.VolumeOff
 import com.maxrave.simpmusic.ui.icon.VolumeUp
 import com.maxrave.simpmusic.ui.theme.ArtworkShape
-import com.maxrave.simpmusic.ui.theme.scaledSp
 import com.maxrave.simpmusic.ui.theme.typo
 import com.maxrave.simpmusic.viewModel.NowPlayingScreenData
 import com.maxrave.simpmusic.viewModel.UIEvent
@@ -452,7 +452,7 @@ fun MediumMiniLayout(
                                     color = Color.White.copy(alpha = 0.9f),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
-                                    fontSize = scaledSp(11),
+                                    fontSize = 11.sp,
                                 )
                             }
                         }
@@ -539,7 +539,7 @@ fun SquareMiniLayout(
                     color = Color.White,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    fontSize = scaledSp(16),
+                    fontSize = 16.sp,
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
@@ -548,7 +548,7 @@ fun SquareMiniLayout(
                     color = Color.Gray,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    fontSize = scaledSp(13),
+                    fontSize = 13.sp,
                 )
             }
 
@@ -600,7 +600,7 @@ fun SquareMiniLayout(
                             color = Color.White.copy(alpha = 0.9f),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            fontSize = scaledSp(12),
+                            fontSize = 12.sp,
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                     }
@@ -724,13 +724,13 @@ fun EmptyMiniPlayerState() {
         ) {
             Text(
                 text = "No track playing",
-                style = typo().bodyMedium.copy(fontSize = scaledSp(13)),
+                style = typo().bodyMedium.copy(fontSize = 13.sp),
                 color = Color.White.copy(alpha = 0.6f),
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "Play something to see controls",
-                style = typo().bodySmall.copy(fontSize = scaledSp(11)),
+                style = typo().bodySmall.copy(fontSize = 11.sp),
                 color = Color.White.copy(alpha = 0.4f),
             )
         }
@@ -802,7 +802,7 @@ fun ExpandedMiniLayout(
                         color = Color.White,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        fontSize = scaledSp(14),
+                        fontSize = 14.sp,
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
@@ -811,7 +811,7 @@ fun ExpandedMiniLayout(
                         color = Color.Gray,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        fontSize = scaledSp(12),
+                        fontSize = 12.sp,
                     )
                 }
 
@@ -959,7 +959,7 @@ fun ExpandedMiniLayout(
                                 color = Color.White.copy(alpha = 0.9f),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
-                                fontSize = scaledSp(11),
+                                fontSize = 11.sp,
                             )
                         }
                     }

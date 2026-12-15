@@ -27,10 +27,3 @@ expect fun ImageBitmap.toReadableBitmap(
     width: Int,
     height: Int,
 ): ImageBitmap
-
-/** A bitmap of these opaque ARGB [pixels], row by row. */
-expect fun imageBitmapOf(
-    pixels: IntArray,
-    width: Int,
-    height: Int,
-): ImageBitmap

@@ -15,11 +15,9 @@ import androidx.compose.ui.interop.UIKitViewController
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import com.maxrave.data.player.AvPlayerAdapter
-import com.maxrave.data.player.IosStreamRelay
 import com.maxrave.domain.data.model.metadata.Lyrics
 import com.maxrave.domain.data.model.streams.TimeLine
 import com.maxrave.domain.manager.DataStoreManager
-import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import org.koin.compose.koinInject
 import platform.AVFoundation.*
@@ -29,15 +27,10 @@ import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSOperationQueue
 import platform.Foundation.NSURL
 
-// Word-synced lines carry a <mm:ss.cc> time before each word; the subtitle shows the words alone,
-// as Android's and Desktop's video subtitles do.
-private val RICH_SYNC_TIMESTAMP_REGEX = Regex("""<\d{2}:\d{2}\.\d{2,3}>\s*""")
-
 @Composable
 actual fun MediaPlayerView(url: String, modifier: Modifier, cropToBounds: Boolean, onFirstFrame: () -> Unit) {
     val player = remember(url) {
-        // The clip is set below, once IosStreamRelay has said which URL to open.
-        AVPlayer().apply {
+        AVPlayer(NSURL.URLWithString(url)!!).apply {
             // Held at the end instead of paused there; the observer below starts the clip over, as
             // Android's REPEAT_MODE_ONE and Desktop's loop-file do.
             actionAtItemEnd = AVPlayerActionAtItemEndNone
@@ -59,28 +52,20 @@ actual fun MediaPlayerView(url: String, modifier: Modifier, cropToBounds: Boolea
     } }
     val callback by rememberUpdatedState(onFirstFrame)
     LaunchedEffect(controller) {
-        // Through IosStreamRelay while a proxy, Secure DNS or "Downloaded music only" is set, like the songs.
-        val item = AVPlayerItem.playerItemWithURL(NSURL.URLWithString(IosStreamRelay.wrap(url)) ?: return@LaunchedEffect)
-        player.replaceCurrentItemWithPlayerItem(item)
-        // Observes this item only: with no object it would hear every item in the app end.
+        player.play()
+        while (!controller.readyForDisplay) delay(50)
+        callback()
+    }
+    DisposableEffect(player) {
         val loop =
             NSNotificationCenter.defaultCenter.addObserverForName(
-                AVPlayerItemDidPlayToEndTimeNotification, item, NSOperationQueue.mainQueue,
+                AVPlayerItemDidPlayToEndTimeNotification, player.currentItem, NSOperationQueue.mainQueue,
             ) { _ ->
                 player.seekToTime(CMTimeMakeWithSeconds(0.0, 1000))
                 player.play()
             }
-        try {
-            player.play()
-            while (!controller.readyForDisplay) delay(50)
-            callback()
-            awaitCancellation()
-        } finally {
-            NSNotificationCenter.defaultCenter.removeObserver(loop)
-        }
-    }
-    DisposableEffect(player) {
         onDispose {
+            NSNotificationCenter.defaultCenter.removeObserver(loop)
             player.pause()
             player.replaceCurrentItemWithPlayerItem(null)
         }
@@ -131,8 +116,8 @@ actual fun MediaPlayerViewWithSubtitle(modifier: Modifier, playerName: String, s
             val line = lyricsData?.lines?.lastOrNull { (it.startTimeMs.toLongOrNull() ?: Long.MAX_VALUE) <= time }
             val translation = translatedLyricsData?.lines?.lastOrNull { (it.startTimeMs.toLongOrNull() ?: Long.MAX_VALUE) <= time }
             Column(Modifier.align(Alignment.BottomCenter).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                line?.let { Text(it.words.replace(RICH_SYNC_TIMESTAMP_REGEX, ""), style = mainTextStyle, color = Color.White) }
-                translation?.let { Text(it.words.replace(RICH_SYNC_TIMESTAMP_REGEX, ""), style = translatedTextStyle, color = Color.White) }
+                line?.let { Text(it.words, style = mainTextStyle, color = Color.White) }
+                translation?.let { Text(it.words, style = translatedTextStyle, color = Color.White) }
             }
         }
     }

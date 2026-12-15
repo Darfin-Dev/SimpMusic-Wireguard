@@ -13,8 +13,27 @@ plugins {
     alias(libs.plugins.compose.compiler)
 }
 
+// Build the Rust/JNI WireGuard proxy library before Android packaging.
+val buildWireGuardNative = tasks.register<Exec>("buildWireGuardNative") {
+    group = "build"
+    description = "Build the WireGuard Rust/JNI library for Android ABIs."
+    val rustSourceDir = layout.projectDirectory.dir("src/main/rust/wireguard")
+    val nativeBuildScript = rootProject.file("native/build-wireguard-android.sh")
+    val jniLibsDir = layout.projectDirectory.dir("src/main/jniLibs")
+    inputs.dir(rustSourceDir)
+    inputs.file(nativeBuildScript)
+    outputs.dir(jniLibsDir)
+    workingDir(rootProject.projectDir)
+    commandLine("bash", nativeBuildScript.absolutePath)
+}
+tasks.named("preBuild").configure { dependsOn(buildWireGuardNative) }
+tasks.configureEach {
+    if (name.startsWith("merge") && name.endsWith("JniLibFolders")) dependsOn(buildWireGuardNative)
+}
+
 android {
     val abis = arrayOf("armeabi-v7a", "arm64-v8a", "x86_64")
+    ndkVersion = "27.2.12479018"
 
     namespace = "com.maxrave.simpmusic"
     compileSdk {
@@ -87,6 +106,9 @@ android {
 
     buildTypes {
         release {
+            // Allow this self-built release to run with its own signing key instead of the
+            // upstream F-Droid certificate. This only skips the in-app unofficial-copy gate.
+            buildConfigField("boolean", "ALLOW_CUSTOM_RELEASE", "true")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -181,8 +203,6 @@ dependencies {
 
     implementation(projects.composeApp)
     implementation(projects.data)
-    // The blog feed check goes through the app's network settings (getEngine).
-    implementation(projects.ktorExt)
 
     if (isFullBuild) {
         implementation(projects.crashlytics)

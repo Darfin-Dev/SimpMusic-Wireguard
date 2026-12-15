@@ -18,10 +18,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -62,7 +60,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -70,6 +67,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -136,7 +134,6 @@ import com.kyant.backdrop.shadow.InnerShadow
 import com.maxrave.data.io.readLocalImageBytes
 import com.maxrave.domain.data.entities.DownloadState
 import com.maxrave.domain.data.model.browse.album.Track
-import com.maxrave.domain.utils.isEndlessQueueId
 import com.maxrave.domain.utils.toSongEntity
 import com.maxrave.domain.data.entities.LocalPlaylistEntity
 import com.maxrave.domain.data.entities.PlaylistEntity
@@ -147,7 +144,6 @@ import com.maxrave.domain.data.model.searchResult.songs.Artist
 import com.maxrave.domain.manager.DataStoreManager
 import com.maxrave.domain.mediaservice.handler.AddToQueueBlock
 import com.maxrave.domain.mediaservice.handler.MediaPlayerHandler
-import com.maxrave.domain.mediaservice.handler.PlaylistType
 import com.maxrave.domain.mediaservice.handler.QueueData
 import com.maxrave.domain.mediaservice.handler.addToQueueBlock
 import com.maxrave.domain.repository.LocalPlaylistRepository
@@ -174,7 +170,6 @@ import com.maxrave.simpmusic.ui.icon.Add
 import com.maxrave.simpmusic.ui.icon.AddCircleOutline
 import com.maxrave.simpmusic.ui.icon.AddPhotoAlternate
 import com.maxrave.simpmusic.ui.icon.Album
-import com.maxrave.simpmusic.ui.icon.Block
 import com.maxrave.simpmusic.ui.icon.CheckCircle
 import com.maxrave.simpmusic.ui.icon.Close
 import com.maxrave.simpmusic.ui.icon.ContentCopy
@@ -202,7 +197,6 @@ import com.maxrave.simpmusic.ui.icon.SimpIcons
 import com.maxrave.simpmusic.ui.icon.Speed
 import com.maxrave.simpmusic.ui.icon.Sync
 import com.maxrave.simpmusic.ui.icon.SyncDisabled
-import com.maxrave.simpmusic.ui.icon.ThumbDown
 import com.maxrave.simpmusic.ui.icon.ThumbDownOutline
 import com.maxrave.simpmusic.ui.icon.Tune
 import com.maxrave.simpmusic.ui.icon.Update
@@ -218,7 +212,6 @@ import com.maxrave.simpmusic.ui.theme.typo
 import com.maxrave.simpmusic.viewModel.NowPlayingBottomSheetUIEvent
 import com.maxrave.simpmusic.viewModel.NowPlayingBottomSheetViewModel
 import com.maxrave.simpmusic.viewModel.SharedViewModel
-import com.maxrave.simpmusic.viewModel.SleepTimerChoice
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.map
@@ -229,7 +222,6 @@ import multiplatform.network.cmptoast.showToast
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -242,8 +234,8 @@ import simpmusic.composeapp.generated.resources.add_to_queue_disabled_radio
 import simpmusic.composeapp.generated.resources.album
 import simpmusic.composeapp.generated.resources.artists
 import simpmusic.composeapp.generated.resources.baseline_favorite_24
+import simpmusic.composeapp.generated.resources.better_lyrics
 import simpmusic.composeapp.generated.resources.bitrate
-import simpmusic.composeapp.generated.resources.block_song_or_artist
 import simpmusic.composeapp.generated.resources.bpm
 import simpmusic.composeapp.generated.resources.can_not_be_empty
 import simpmusic.composeapp.generated.resources.cancel
@@ -257,6 +249,7 @@ import simpmusic.composeapp.generated.resources.delete_playlist
 import simpmusic.composeapp.generated.resources.delete_song_from_playlist
 import simpmusic.composeapp.generated.resources.description
 import simpmusic.composeapp.generated.resources.dislike_on_youtube
+import simpmusic.composeapp.generated.resources.disliked
 import simpmusic.composeapp.generated.resources.disliking
 import simpmusic.composeapp.generated.resources.download
 import simpmusic.composeapp.generated.resources.download_disabled_live
@@ -271,15 +264,14 @@ import simpmusic.composeapp.generated.resources.edit_title
 import simpmusic.composeapp.generated.resources.endless_queue
 import simpmusic.composeapp.generated.resources.error_occurred
 import simpmusic.composeapp.generated.resources.extract_source
-import simpmusic.composeapp.generated.resources.find_other_lyrics
 import simpmusic.composeapp.generated.resources.itag
 import simpmusic.composeapp.generated.resources.key
 import simpmusic.composeapp.generated.resources.like
 import simpmusic.composeapp.generated.resources.like_and_dislike
 import simpmusic.composeapp.generated.resources.liked
-import simpmusic.composeapp.generated.resources.liked_songs_count
 import simpmusic.composeapp.generated.resources.list_all_cookies_of_this_page
-import simpmusic.composeapp.generated.resources.lyrics_sources
+import simpmusic.composeapp.generated.resources.lrclib
+import simpmusic.composeapp.generated.resources.main_lyrics_provider
 import simpmusic.composeapp.generated.resources.merging_audio_and_video
 import simpmusic.composeapp.generated.resources.mime_type
 import simpmusic.composeapp.generated.resources.move_down
@@ -305,7 +297,6 @@ import simpmusic.composeapp.generated.resources.plays
 import simpmusic.composeapp.generated.resources.processing
 import simpmusic.composeapp.generated.resources.queue
 import simpmusic.composeapp.generated.resources.radio
-import simpmusic.composeapp.generated.resources.remove_dislike
 import simpmusic.composeapp.generated.resources.remove_download
 import simpmusic.composeapp.generated.resources.remove_from_cache
 import simpmusic.composeapp.generated.resources.save
@@ -316,19 +307,13 @@ import simpmusic.composeapp.generated.resources.search
 import simpmusic.composeapp.generated.resources.set
 import simpmusic.composeapp.generated.resources.share
 import simpmusic.composeapp.generated.resources.share_url
-import simpmusic.composeapp.generated.resources.sleep_end_of_album
-import simpmusic.composeapp.generated.resources.sleep_end_of_queue
+import simpmusic.composeapp.generated.resources.simpmusic_lyrics
 import simpmusic.composeapp.generated.resources.sleep_minutes
-import simpmusic.composeapp.generated.resources.sleep_radio_never_ends
-import simpmusic.composeapp.generated.resources.sleep_songs_hint
 import simpmusic.composeapp.generated.resources.sleep_timer
-import simpmusic.composeapp.generated.resources.sleep_timer_end_of_queue
 import simpmusic.composeapp.generated.resources.sleep_timer_end_of_song
 import simpmusic.composeapp.generated.resources.sleep_timer_off
 import simpmusic.composeapp.generated.resources.sleep_timer_set_error
-import simpmusic.composeapp.generated.resources.sleep_timer_songs_left
 import simpmusic.composeapp.generated.resources.sleep_timer_warning
-import simpmusic.composeapp.generated.resources.songs
 import simpmusic.composeapp.generated.resources.sort_by
 import simpmusic.composeapp.generated.resources.start_radio
 import simpmusic.composeapp.generated.resources.sync
@@ -345,17 +330,16 @@ import simpmusic.composeapp.generated.resources.your_playlists
 import simpmusic.composeapp.generated.resources.your_sp_dc_param_of_spotify_cookie
 import simpmusic.composeapp.generated.resources.your_youtube_cookie
 import simpmusic.composeapp.generated.resources.your_youtube_playlists
+import simpmusic.composeapp.generated.resources.youtube_transcript
 import simpmusic.composeapp.generated.resources.youtube_url
 import kotlin.math.sqrt
 
-// The options of SleepTimerBottomSheet that are not a number of minutes, beside the minute presets.
-private const val END_OF_SONG_PRESET = Int.MAX_VALUE
-private const val END_OF_QUEUE_PRESET = Int.MAX_VALUE - 1
-private const val SONGS_PRESET = Int.MAX_VALUE - 2
-
-// One song is "End of song", which has its own button.
-private const val MIN_SLEEP_SONGS = 2
-private const val MAX_SLEEP_SONGS = 99
+// ─────────────────────────────────────────────────────────────────────────────
+// Sentinel value used by SleepTimerBottomSheet to signal "end of current song"
+// Handle this in NowPlayingBottomSheetViewModel / SharedViewModel:
+//   if (minutes == END_OF_SONG_SENTINEL) → stop after current track finishes
+// ─────────────────────────────────────────────────────────────────────────────
+const val END_OF_SONG_SENTINEL = Int.MAX_VALUE
 
 @ExperimentalMaterial3Api
 @Composable
@@ -1412,15 +1396,13 @@ fun NowPlayingBottomSheet(
     song: SongEntity?,
     viewModel: NowPlayingBottomSheetViewModel = koinViewModel(),
     setSleepTimerEnable: Boolean = false,
-    changeLyricsSourcesEnable: Boolean = false,
+    changeMainLyricsProviderEnable: Boolean = false,
     onNavigateToOtherScreen: () -> Unit = {},
     onDelete: (() -> Unit)? = null,
     onLibraryDelete: (() -> Unit)? = null,
     /** Set when opened from the "Cached" list: adds a row that drops the song from the player cache. */
     onRemoveFromCache: (() -> Unit)? = null,
-    /** Set for the song playing: adds Find other lyrics under Lyrics sources. */
-    onFindLyrics: (() -> Unit)? = null,
-    /** Set while the song playing has no lyrics: adds Add lyrics under Find other lyrics. */
+    /** Set while the song playing has no lyrics: adds Add lyrics under Main Lyrics Provider. */
     onAddLyrics: (() -> Unit)? = null,
     /** Set while lyrics are on screen: adds Delete lyrics in the same place, behind a confirm. */
     onDeleteLyrics: (() -> Unit)? = null,
@@ -1431,7 +1413,7 @@ fun NowPlayingBottomSheet(
      * rating is fetched) and only while signed in to YouTube; null hides the Dislike action.
      */
     youTubeDislike: YouTubeDislikeState? = null,
-    /** Called with the videoId of the track this sheet shows, to dislike it or take its dislike back. */
+    /** Called with the videoId of the track this sheet shows. */
     onYouTubeDislike: (videoId: String) -> Unit = {},
     dataStoreManager: DataStoreManager = koinInject<DataStoreManager>(),
 ) {
@@ -1451,8 +1433,7 @@ fun NowPlayingBottomSheet(
 
     var addToAPlaylist by remember { mutableStateOf(false) }
     var artist by remember { mutableStateOf(false) }
-    var lyricsSources by remember { mutableStateOf(false) }
-    var block by remember { mutableStateOf(false) }
+    var mainLyricsProvider by remember { mutableStateOf(false) }
     var sleepTimer by remember { mutableStateOf(false) }
     var sleepTimerWarning by remember { mutableStateOf(false) }
     // The delete the row was tapped for, kept while its confirm is open: it names the lyrics shown then.
@@ -1514,9 +1495,14 @@ fun NowPlayingBottomSheet(
     }
 
     if (sleepTimer) {
-        SleepTimerBottomSheet(onDismiss = { sleepTimer = false }) { choice ->
+        SleepTimerBottomSheet(onDismiss = { sleepTimer = false }) { minutes: Int ->
             if (setSleepTimerEnable) {
-                viewModel.onUIEvent(NowPlayingBottomSheetUIEvent.SetSleepTimer(choice))
+                viewModel.onUIEvent(
+                    NowPlayingBottomSheetUIEvent.SetSleepTimer(
+                        cancel = false,
+                        minutes = minutes,
+                    ),
+                )
             }
         }
     }
@@ -1530,7 +1516,9 @@ fun NowPlayingBottomSheet(
                     TextButton(onClick = {
                         sleepTimerWarning = false
                         viewModel.onUIEvent(
-                            NowPlayingBottomSheetUIEvent.SetSleepTimer(choice = null),
+                            NowPlayingBottomSheetUIEvent.SetSleepTimer(
+                                cancel = true,
+                            ),
                         )
                     }) {
                         Text(text = stringResource(Res.string.yes), style = typo().labelSmall)
@@ -1577,18 +1565,108 @@ fun NowPlayingBottomSheet(
         }
     }
 
-    if (lyricsSources) {
-        LyricsSourcesSheet(onDismiss = { lyricsSources = false })
-    }
+    if (mainLyricsProvider) {
+        var selected by remember {
+            mutableIntStateOf(
+                when (uiState.mainLyricsProvider) {
+                    DataStoreManager.SIMPMUSIC -> 0
+                    DataStoreManager.LRCLIB -> 1
+                    DataStoreManager.YOUTUBE -> 2
+                    DataStoreManager.BETTER_LYRICS -> 3
+                    else -> 0
+                },
+            )
+        }
 
-    if (block) {
-        BlockSongOrArtistSheet(
-            videoId = uiState.songUIState.videoId,
-            title = uiState.songUIState.title,
-            thumbnail = uiState.songUIState.thumbnails,
-            songArtists = uiState.songUIState.listArtists,
-            onDismiss = { block = false },
-        )
+        SheetTheme {
+            AlertDialog(
+                onDismissRequest = { mainLyricsProvider = false },
+                containerColor = rememberSurfaceDarkColors().container,
+                title = {
+                    Text(
+                        text = stringResource(Res.string.main_lyrics_provider),
+                        style = typo().titleMedium,
+                    )
+                },
+                text = {
+                    Column {
+                        Row(
+                            modifier =
+                                Modifier
+                                    .padding(horizontal = 4.dp)
+                                    .fillMaxWidth()
+                                    .clickable { selected = 0 },
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = selected == 0, onClick = { selected = 0 })
+                            Spacer(modifier = Modifier.size(10.dp))
+                            Text(text = stringResource(Res.string.simpmusic_lyrics), style = typo().labelSmall)
+                        }
+                        Row(
+                            modifier =
+                                Modifier
+                                    .padding(horizontal = 4.dp)
+                                    .fillMaxWidth()
+                                    .clickable { selected = 1 },
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = selected == 1, onClick = { selected = 1 })
+                            Spacer(modifier = Modifier.size(10.dp))
+                            Text(text = stringResource(Res.string.lrclib), style = typo().labelSmall)
+                        }
+                        Row(
+                            modifier =
+                                Modifier
+                                    .padding(horizontal = 4.dp)
+                                    .fillMaxWidth()
+                                    .clickable { selected = 2 },
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = selected == 2, onClick = { selected = 2 })
+                            Spacer(modifier = Modifier.size(10.dp))
+                            Text(text = stringResource(Res.string.youtube_transcript), style = typo().labelSmall)
+                        }
+                        Row(
+                            modifier =
+                                Modifier
+                                    .padding(horizontal = 4.dp)
+                                    .fillMaxWidth()
+                                    .clickable { selected = 3 },
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = selected == 3, onClick = { selected = 3 })
+                            Spacer(modifier = Modifier.size(10.dp))
+                            Text(text = stringResource(Res.string.better_lyrics), style = typo().labelSmall)
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            viewModel.onUIEvent(
+                                NowPlayingBottomSheetUIEvent.ChangeLyricsProvider(
+                                    when (selected) {
+                                        0 -> DataStoreManager.SIMPMUSIC
+                                        1 -> DataStoreManager.LRCLIB
+                                        2 -> DataStoreManager.YOUTUBE
+                                        3 -> DataStoreManager.BETTER_LYRICS
+                                        else -> DataStoreManager.SIMPMUSIC
+                                    },
+                                ),
+                            )
+                            mainLyricsProvider = false
+                        },
+                    ) {
+                        Text(text = stringResource(Res.string.yes), style = typo().labelSmall)
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { mainLyricsProvider = false }) {
+                        Text(text = stringResource(Res.string.cancel), style = typo().labelSmall)
+                    }
+                },
+            )
+        }
     }
 
     if (isBottomSheetVisible) {
@@ -1669,16 +1747,15 @@ fun NowPlayingBottomSheet(
                         },
                     )
                     if (youTubeDislike != null) {
-                        val disliked = youTubeDislike == YouTubeDislikeState.DISLIKED
                         ActionButton(
-                            icon = if (disliked) SimpIcons.ThumbDown else SimpIcons.ThumbDownOutline,
+                            icon = SimpIcons.ThumbDownOutline,
                             text =
                                 when (youTubeDislike) {
                                     YouTubeDislikeState.DISLIKE -> Res.string.dislike_on_youtube
                                     YouTubeDislikeState.DISLIKING -> Res.string.disliking
-                                    YouTubeDislikeState.DISLIKED -> Res.string.remove_dislike
+                                    YouTubeDislikeState.DISLIKED -> Res.string.disliked
                                 },
-                            enable = youTubeDislike != YouTubeDislikeState.DISLIKING,
+                            enable = youTubeDislike == YouTubeDislikeState.DISLIKE,
                         ) {
                             onYouTubeDislike(uiState.songUIState.videoId)
                         }
@@ -1794,24 +1871,14 @@ fun NowPlayingBottomSheet(
                         )
                         hideModalBottomSheet()
                     }
-                    Crossfade(targetState = changeLyricsSourcesEnable) {
+                    Crossfade(targetState = changeMainLyricsProviderEnable) {
                         if (it) {
                             ActionButton(
                                 icon = SimpIcons.Lyrics,
-                                text = Res.string.lyrics_sources,
+                                text = Res.string.main_lyrics_provider,
                             ) {
-                                lyricsSources = true
+                                mainLyricsProvider = true
                             }
-                        }
-                    }
-                    // No lyrics are fetched for a live broadcast, so there is nothing to pick for one.
-                    if (onFindLyrics != null && !uiState.songUIState.isLive) {
-                        ActionButton(
-                            icon = SimpIcons.Search,
-                            text = Res.string.find_other_lyrics,
-                        ) {
-                            hideModalBottomSheet()
-                            onFindLyrics()
                         }
                     }
                     if (onAddLyrics != null) {
@@ -1834,23 +1901,18 @@ fun NowPlayingBottomSheet(
                     Crossfade(targetState = setSleepTimerEnable) {
                         val sleepTimerState = uiState.sleepTimer
                         if (it) {
-                            val isRunning =
-                                sleepTimerState.timeRemaining > 0 || sleepTimerState.songsLeft > 0 || sleepTimerState.atQueueEnd
+                            // timeRemaining > 0 → countdown mode, -1 → end-of-song mode, 0 → off
+                            val isEndOfSong = sleepTimerState.timeRemaining == -1
+                            val isRunning = sleepTimerState.timeRemaining > 0 || isEndOfSong
                             Crossfade(targetState = isRunning) { running ->
                                 if (running) {
                                     ActionButton(
                                         icon = SimpIcons.AccessAlarm,
                                         textString =
-                                            when {
-                                                sleepTimerState.atQueueEnd -> stringResource(Res.string.sleep_timer_end_of_queue)
-                                                sleepTimerState.songsLeft == 1 -> stringResource(Res.string.sleep_timer_end_of_song)
-                                                sleepTimerState.songsLeft > 1 ->
-                                                    pluralStringResource(
-                                                        Res.plurals.sleep_timer_songs_left,
-                                                        sleepTimerState.songsLeft,
-                                                        sleepTimerState.songsLeft,
-                                                    )
-                                                else -> stringResource(Res.string.sleep_timer, sleepTimerState.timeRemaining.toString())
+                                            if (isEndOfSong) {
+                                                stringResource(Res.string.sleep_timer_end_of_song)
+                                            } else {
+                                                stringResource(Res.string.sleep_timer, sleepTimerState.timeRemaining.toString())
                                             },
                                         text = null,
                                         textColor = seed,
@@ -1884,12 +1946,6 @@ fun NowPlayingBottomSheet(
                                 changePlaybackSpeedPitch = true
                             }
                         }
-                    }
-                    ActionButton(
-                        icon = SimpIcons.Block,
-                        text = Res.string.block_song_or_artist,
-                    ) {
-                        block = true
                     }
                     ActionButton(
                         icon = SimpIcons.Share,
@@ -2448,74 +2504,23 @@ fun PlaybackSpeedPitchBottomSheet(
     }
 }
 
-/** One option beside the minute presets. [note] says why a disabled one cannot be picked. */
-@Composable
-private fun RowScope.SleepOptionButton(
-    text: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    enabled: Boolean = true,
-    note: String? = null,
-) {
-    val colors = rememberSurfaceDarkColors()
-    val color =
-        when {
-            !enabled -> colors.disabled
-            selected -> seed
-            else -> colors.subtitle
-        }
-    OutlinedButton(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = Modifier.weight(1f).fillMaxHeight(),
-        shape = RoundedCornerShape(12.dp),
-        colors =
-            ButtonDefaults.outlinedButtonColors(
-                containerColor = if (selected) seed.copy(alpha = 0.15f) else Color.Transparent,
-            ),
-        border =
-            BorderStroke(
-                width = if (selected) 1.5.dp else 1.dp,
-                color = if (selected) seed else colors.disabled,
-            ),
-        contentPadding = PaddingValues(vertical = 10.dp, horizontal = 4.dp),
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = text,
-                style = typo().bodySmall,
-                color = color,
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-            )
-            if (note != null) {
-                Text(text = note, style = typo().bodySmall, color = color)
-            }
-        }
-    }
-}
-
 // ─────────────────────────────────────────────────────────────────────────────
 // REDESIGNED SleepTimerBottomSheet
-// Quick presets (5, 10, 15, 30, 45 min, 1 hour) + End of song / End of queue + Songs / Custom input
+// Quick presets (5, 10, 15, 30, 45 min, 1 hour) + End of Song + Custom input
+// Passes END_OF_SONG_SENTINEL (Int.MAX_VALUE) for "End of Song" option.
 // ─────────────────────────────────────────────────────────────────────────────
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SleepTimerBottomSheet(
     onDismiss: () -> Unit,
-    mediaPlayerHandler: MediaPlayerHandler = koinInject(),
-    onSetTimer: (SleepTimerChoice) -> Unit,
+    onSetTimer: (minutes: Int) -> Unit,
 ) {
     val coroutineScope = rememberCoroutineScope()
     val modelBottomSheetState =
         rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    // -1 = nothing selected, one of the *_PRESET values, else = minutes
+    // -1 = nothing selected, Int.MAX_VALUE = End of Song, else = minutes
     var selectedPreset by rememberSaveable { mutableIntStateOf(-1) }
-    var songCount by rememberSaveable { mutableIntStateOf(3) }
-    val queueData by mediaPlayerHandler.queueData.collectAsState()
-    // A radio or mix is extended without end, so there is no end of queue to wait for.
-    val queueNeverEnds = queueData?.data?.playlistId?.isEndlessQueueId() == true
-    val isAlbumQueue = queueData?.data?.playlistType == PlaylistType.ALBUM
     var showCustomInput by rememberSaveable { mutableStateOf(false) }
     var customMinutes by rememberSaveable { mutableStateOf("") }
 
@@ -2537,6 +2542,7 @@ fun SleepTimerBottomSheet(
     // Whether the Set button should be enabled
     val isSetEnabled =
         when {
+            selectedPreset == END_OF_SONG_SENTINEL -> true
             selectedPreset > 0 && !showCustomInput -> true
             showCustomInput && (customMinutes.toIntOrNull() ?: 0) > 0 -> true
             else -> false
@@ -2556,7 +2562,7 @@ fun SleepTimerBottomSheet(
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+                modifier = Modifier.padding(horizontal = 16.dp),
             ) {
                 Spacer(modifier = Modifier.height(8.dp))
 
@@ -2630,84 +2636,65 @@ fun SleepTimerBottomSheet(
                     Spacer(modifier = Modifier.height(8.dp))
                 }
 
-                // ── End of song / End of queue, then Songs / Custom ───────
-                val pick: (Int) -> Unit = {
-                    selectedPreset = it
-                    showCustomInput = false
-                    customMinutes = ""
-                }
+                // ── End of Song + Custom row ─────────────────────────────
                 Row(
-                    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    SleepOptionButton(
-                        text = "End of song",
-                        selected = selectedPreset == END_OF_SONG_PRESET,
-                        onClick = { pick(END_OF_SONG_PRESET) },
-                    )
-                    SleepOptionButton(
-                        text = stringResource(if (isAlbumQueue) Res.string.sleep_end_of_album else Res.string.sleep_end_of_queue),
-                        note = if (queueNeverEnds) stringResource(Res.string.sleep_radio_never_ends) else null,
-                        selected = selectedPreset == END_OF_QUEUE_PRESET,
-                        enabled = !queueNeverEnds,
-                        onClick = { pick(END_OF_QUEUE_PRESET) },
-                    )
-                }
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    SleepOptionButton(
-                        text = stringResource(Res.string.songs),
-                        selected = selectedPreset == SONGS_PRESET,
-                        onClick = { pick(SONGS_PRESET) },
-                    )
-                    SleepOptionButton(
-                        text = "Custom",
-                        selected = showCustomInput,
+                    // End of Song
+                    val isEndSelected = selectedPreset == END_OF_SONG_SENTINEL && !showCustomInput
+                    OutlinedButton(
+                        onClick = {
+                            selectedPreset = END_OF_SONG_SENTINEL
+                            showCustomInput = false
+                            customMinutes = ""
+                        },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(12.dp),
+                        colors =
+                            ButtonDefaults.outlinedButtonColors(
+                                containerColor = if (isEndSelected) seed.copy(alpha = 0.15f) else Color.Transparent,
+                            ),
+                        border =
+                            BorderStroke(
+                                width = if (isEndSelected) 1.5.dp else 1.dp,
+                                color = if (isEndSelected) seed else rememberSurfaceDarkColors().disabled,
+                            ),
+                        contentPadding = PaddingValues(vertical = 10.dp, horizontal = 4.dp),
+                    ) {
+                        Text(
+                            text = "End of song",
+                            style = typo().bodySmall,
+                            color = if (isEndSelected) seed else rememberSurfaceDarkColors().subtitle,
+                            fontWeight = if (isEndSelected) FontWeight.SemiBold else FontWeight.Normal,
+                        )
+                    }
+
+                    // Custom
+                    val isCustomSelected = showCustomInput
+                    OutlinedButton(
                         onClick = {
                             showCustomInput = true
                             selectedPreset = -1
                         },
-                    )
-                }
-
-                // ── Number of songs (animated expand) ────────────────────
-                AnimatedVisibility(visible = selectedPreset == SONGS_PRESET) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(12.dp),
+                        colors =
+                            ButtonDefaults.outlinedButtonColors(
+                                containerColor = if (isCustomSelected) seed.copy(alpha = 0.15f) else Color.Transparent,
+                            ),
+                        border =
+                            BorderStroke(
+                                width = if (isCustomSelected) 1.5.dp else 1.dp,
+                                color = if (isCustomSelected) seed else rememberSurfaceDarkColors().disabled,
+                            ),
+                        contentPadding = PaddingValues(vertical = 10.dp, horizontal = 4.dp),
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(20.dp),
-                        ) {
-                            FilledTonalIconButton(
-                                onClick = { songCount-- },
-                                enabled = songCount > MIN_SLEEP_SONGS,
-                            ) {
-                                Icon(imageVector = SimpIcons.Remove, contentDescription = null)
-                            }
-                            Text(
-                                text = pluralStringResource(Res.plurals.liked_songs_count, songCount, songCount),
-                                style = typo().titleMedium,
-                                color = rememberSurfaceDarkColors().content,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.widthIn(min = 92.dp),
-                            )
-                            FilledTonalIconButton(
-                                onClick = { songCount++ },
-                                enabled = songCount < MAX_SLEEP_SONGS,
-                            ) {
-                                Icon(imageVector = SimpIcons.Add, contentDescription = null)
-                            }
-                        }
                         Text(
-                            text = stringResource(Res.string.sleep_songs_hint),
+                            text = "Custom",
                             style = typo().bodySmall,
-                            color = rememberSurfaceDarkColors().subtitle,
-                            modifier = Modifier.padding(top = 4.dp),
+                            color = if (isCustomSelected) seed else rememberSurfaceDarkColors().subtitle,
+                            fontWeight = if (isCustomSelected) FontWeight.SemiBold else FontWeight.Normal,
                         )
                     }
                 }
@@ -2749,26 +2736,42 @@ fun SleepTimerBottomSheet(
                 // ── Set button ───────────────────────────────────────────
                 Button(
                     onClick = {
-                        val choice =
-                            when {
-                                showCustomInput -> customMinutes.toIntOrNull()?.takeIf { it > 0 }?.let { SleepTimerChoice.Minutes(it) }
-                                selectedPreset == END_OF_SONG_PRESET -> SleepTimerChoice.Songs(1)
-                                selectedPreset == END_OF_QUEUE_PRESET -> SleepTimerChoice.EndOfQueue
-                                selectedPreset == SONGS_PRESET -> SleepTimerChoice.Songs(songCount)
-                                selectedPreset > 0 -> SleepTimerChoice.Minutes(selectedPreset)
-                                else -> null
+                        when {
+                            selectedPreset == END_OF_SONG_SENTINEL -> {
+                                onSetTimer(END_OF_SONG_SENTINEL)
+                                coroutineScope.launch {
+                                    modelBottomSheetState.hide()
+                                    onDismiss()
+                                }
                             }
-                        if (choice != null) {
-                            onSetTimer(choice)
-                            coroutineScope.launch {
-                                modelBottomSheetState.hide()
-                                onDismiss()
+                            showCustomInput -> {
+                                val mins = customMinutes.toIntOrNull() ?: 0
+                                if (mins > 0) {
+                                    onSetTimer(mins)
+                                    coroutineScope.launch {
+                                        modelBottomSheetState.hide()
+                                        onDismiss()
+                                    }
+                                } else {
+                                    showToast(
+                                        runBlocking { getString(Res.string.sleep_timer_set_error) },
+                                        ToastGravity.Bottom,
+                                    )
+                                }
                             }
-                        } else {
-                            showToast(
-                                runBlocking { getString(Res.string.sleep_timer_set_error) },
-                                ToastGravity.Bottom,
-                            )
+                            selectedPreset > 0 -> {
+                                onSetTimer(selectedPreset)
+                                coroutineScope.launch {
+                                    modelBottomSheetState.hide()
+                                    onDismiss()
+                                }
+                            }
+                            else -> {
+                                showToast(
+                                    runBlocking { getString(Res.string.sleep_timer_set_error) },
+                                    ToastGravity.Bottom,
+                                )
+                            }
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),

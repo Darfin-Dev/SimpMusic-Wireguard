@@ -25,13 +25,21 @@ import com.maxrave.logger.Logger
 import com.maxrave.simpmusic.di.viewModelModule
 import com.maxrave.simpmusic.service.backup.AutoBackupScheduler
 import com.maxrave.simpmusic.service.sync.LibrarySyncScheduler
+import com.maxrave.simpmusic.viewModel.WIREGUARD_CONFIG_KEY
+import com.maxrave.simpmusic.viewModel.WIREGUARD_ENABLED_KEY
+import com.maxrave.simpmusic.viewModel.markWireGuardConnectionPending
+import com.maxrave.simpmusic.viewModel.startWireGuardNative
+import com.maxrave.simpmusic.viewModel.stopWireGuardNative
+import com.maxrave.simpmusic.viewModel.unprotectWireGuardConfig
+import com.maxrave.simpmusic.wireguard.WireGuardProxySelector
 import com.maxrave.simpmusic.utils.NetworkFirstInterceptor
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
+import kotlin.coroutines.cancellation.CancellationException
 import multiplatform.network.cmptoast.AppContext
-import com.maxrave.ktorext.network.applyAppNetwork
 import okhttp3.OkHttpClient
 import okio.FileSystem
 import org.koin.android.ext.koin.androidContext
@@ -47,7 +55,6 @@ import org.simpmusic.discord.configDiscord
 import org.simpmusic.lastfm.configLastfm
 import java.io.File
 import java.lang.reflect.Field
-import com.maxrave.simpmusic.utils.SmallerArtworkInterceptor
 
 class SimpMusicApplication :
     Application(),
@@ -60,6 +67,11 @@ class SimpMusicApplication :
 
     override fun onCreate() {
         super.onCreate()
+        // Install before Koin/Coil create HTTP clients so all Android OkHttp clients
+        // created by this process consult the dynamic WireGuard proxy selector.
+        WireGuardProxySelector.install()
+        // Block direct requests until the persisted WireGuard preference is restored.
+        markWireGuardConnectionPending()
         // First, so the rest of startup reaches the App log too (Settings → Developer option).
         Logger.enableFileLogging(File(filesDir, "logs").path)
         configCrashlytics(this, BuildKonfig.sentryDsn, isDevBuild = BuildConfig.DEBUG)
@@ -85,6 +97,11 @@ class SimpMusicApplication :
                 .Builder()
                 .setMinimumLoggingLevel(Log.INFO)
                 .build()
+
+        // Restore WireGuard before app services begin issuing network requests.
+        applicationScope.launch {
+            initializeWireGuardAtStartup()
+        }
 
         // initialize WorkManager
         WorkManager.initialize(this, workConfig)
@@ -124,6 +141,26 @@ class SimpMusicApplication :
         }
     }
 
+    private suspend fun initializeWireGuardAtStartup() {
+        val enabled = dataStoreManager.getString(WIREGUARD_ENABLED_KEY).first() == DataStoreManager.TRUE
+        val encryptedConfig = dataStoreManager.getString(WIREGUARD_CONFIG_KEY).first().orEmpty()
+        if (!enabled || encryptedConfig.isBlank()) {
+            stopWireGuardNative()
+            return
+        }
+        try {
+            val config = unprotectWireGuardConfig(encryptedConfig)
+            startWireGuardNative(config)
+            Logger.i("WireGuard", "App-level WireGuard proxy restored")
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Throwable) {
+            stopWireGuardNative()
+            dataStoreManager.putString(WIREGUARD_ENABLED_KEY, DataStoreManager.FALSE)
+            Logger.e("WireGuard", "Unable to restore app-level WireGuard proxy", error)
+        }
+    }
+
     override fun onTerminate() {
         super.onTerminate()
 
@@ -137,12 +174,11 @@ class SimpMusicApplication :
             ImageLoader
                 .Builder(context)
                 .components {
-                    add(SmallerArtworkInterceptor())
                     add(NetworkFirstInterceptor { imageLoader })
                     add(
                         OkHttpNetworkFetcherFactory(
                             callFactory = {
-                                OkHttpClient.Builder().applyAppNetwork().build()
+                                OkHttpClient()
                             },
                         ),
                     )

@@ -40,7 +40,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.maxrave.domain.data.player.AudioOutput
 import com.maxrave.domain.data.player.AudioOutputKind
-import com.maxrave.domain.data.player.OutputRef
 import com.maxrave.domain.data.player.GenericCastState
 import com.maxrave.domain.mediaservice.handler.MediaPlayerHandler
 import com.maxrave.simpmusic.Platform
@@ -273,16 +272,7 @@ private fun OutputRow(
  * desktop's "auto", or a wire reporting the phone's own model — and the kind names it instead.
  */
 @Composable
-internal fun AudioOutput.displayName(): String = outputName(name, kind)
-
-@Composable
-internal fun OutputRef.displayName(): String = outputName(name, kind)
-
-@Composable
-private fun outputName(
-    name: String,
-    kind: AudioOutputKind,
-): String =
+internal fun AudioOutput.displayName(): String =
     name.ifBlank {
         when (kind) {
             AudioOutputKind.DEVICE_SPEAKER -> stringResource(Res.string.audio_output_system_default)
